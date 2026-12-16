@@ -1,0 +1,16 @@
+{% extends "base_public.html" %}
+{% block title %}Halaman tidak ditemukan · KosManage{% endblock %}
+{% block body %}
+<main class="error-page">
+  <section class="error-card">
+    <p class="kicker">404</p>
+    <h1>Halaman tidak ditemukan</h1>
+    <p>Alamat yang dibuka tidak tersedia di KosManage.</p>
+    {% if current_user.is_authenticated %}
+      <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Kembali ke dasbor</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Ke halaman masuk</a>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

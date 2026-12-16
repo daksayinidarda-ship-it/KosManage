@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Log aktivitas · KosManage{% endblock %}
+{% block eyebrow %}Monitoring{% endblock %}
+{% block page_title %}Log aktivitas{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-pad">
+    <h2 class="panel-title">Catatan server</h2>
+    <p class="help">Login berhasil, login gagal, dan perubahan data dicatat di sini. Password dan SECRET_KEY tidak ditulis ke log.</p>
+  </div>
+  {% if lines %}
+    <pre class="log-view">{{ lines|join("\n") }}</pre>
+  {% else %}
+    <div class="empty"><h3>Belum ada log</h3><p>Lakukan login atau perubahan data, lalu muat ulang halaman ini.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

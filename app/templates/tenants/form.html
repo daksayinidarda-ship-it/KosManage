@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block title %}{{ title }} · KosManage{% endblock %}
+{% block eyebrow %}Penghuni{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel form-card">
+  <p class="help">Satu kamar hanya dapat ditempati oleh satu penghuni aktif.</p>
+  <form method="post" class="form-grid">
+    {{ form.hidden_tag() }}
+    {{ field(form.full_name) }}
+    {{ field(form.phone) }}
+    {{ field(form.address, wide=true) }}
+    {{ field(form.room_id) }}
+    {{ field(form.move_in_date) }}
+    {{ field(form.status) }}
+    <div class="button-row field-wide">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn-soft" href="{{ url_for('tenants.list_tenants') }}">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

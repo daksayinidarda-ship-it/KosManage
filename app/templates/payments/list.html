@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/pager.html" import pager %}
+{% block title %}Pembayaran · KosManage{% endblock %}
+{% block eyebrow %}Keuangan{% endblock %}
+{% block page_title %}Pembayaran{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form class="filter-form" method="get">
+    <input class="form-control search-input" type="search" name="q" value="{{ q }}" placeholder="Cari penghuni, kamar, atau periode" maxlength="50">
+    <select class="form-select" name="status" aria-label="Filter status pembayaran">
+      <option value="" {% if not status %}selected{% endif %}>Semua status</option>
+      <option value="lunas" {% if status == "lunas" %}selected{% endif %}>Lunas</option>
+      <option value="belum_lunas" {% if status == "belum_lunas" %}selected{% endif %}>Belum lunas</option>
+    </select>
+    <input class="form-control" type="month" name="period" value="{{ period }}" aria-label="Filter periode">
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+  {% if current_user.is_admin %}
+    <a class="btn btn-primary" href="{{ url_for('payments.create_payment') }}">Catat pembayaran</a>
+  {% endif %}
+</div>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table data-table">
+      <thead>
+        <tr>
+          <th>Penghuni</th>
+          <th>Kamar</th>
+          <th>Periode</th>
+          <th>Nominal</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          {% if current_user.is_admin %}<th>Aksi</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in pagination.items %}
+          <tr>
+            <td>{{ payment.tenant.full_name }}</td>
+            <td>{{ payment.room_number }}</td>
+            <td>{{ payment.period }}</td>
+            <td>{{ payment.amount|rupiah }}</td>
+            <td>{{ payment.paid_on|tanggal }}</td>
+            <td><span class="badge-status badge-{{ payment.status }}">{{ labels[payment.status] }}</span></td>
+            {% if current_user.is_admin %}
+              <td>
+                <div class="inline-actions">
+                  <a class="btn-ghost" href="{{ url_for('payments.edit_payment', payment_id=payment.id) }}">Ubah</a>
+                  <form method="post" action="{{ url_for('payments.delete_payment', payment_id=payment.id) }}" data-confirm="Hapus pembayaran periode {{ payment.period }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn-danger-soft" type="submit">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="7"><div class="empty"><h3>Tidak ada pembayaran yang cocok</h3><p>Ubah filter atau catat pembayaran baru.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pagination, "payments.list_payments", {"q": q, "status": status, "period": period}) }}
+</section>
+{% endblock %}

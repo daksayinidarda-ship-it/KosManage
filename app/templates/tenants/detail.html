@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ tenant.full_name }} · KosManage{% endblock %}
+{% block eyebrow %}Detail penghuni{% endblock %}
+{% block page_title %}{{ tenant.full_name }}{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="panel profile-card">
+    <span class="badge-status badge-{{ tenant.status }}">{{ labels[tenant.status] }}</span>
+    <h2>{{ tenant.full_name }}</h2>
+    <p class="muted">ID penghuni {{ tenant.id }}</p>
+    <dl class="meta">
+      <dt>Nomor HP</dt><dd>{{ tenant.phone }}</dd>
+      <dt>Alamat</dt><dd>{{ tenant.address }}</dd>
+      <dt>Kamar</dt><dd>{{ tenant.room.room_number if tenant.room else "-" }}{% if tenant.room %} · {{ tenant.room.room_type }}{% endif %}</dd>
+      <dt>Sewa kamar</dt><dd>{{ tenant.room.monthly_rent|rupiah if tenant.room else "-" }}</dd>
+      <dt>Tanggal masuk</dt><dd>{{ tenant.move_in_date|tanggal }}</dd>
+    </dl>
+    {% if current_user.is_admin %}
+      <div class="button-row button-row-spaced">
+        <a class="btn btn-primary" href="{{ url_for('tenants.edit_tenant', tenant_id=tenant.id) }}">Ubah data</a>
+        <form method="post" action="{{ url_for('tenants.delete_tenant', tenant_id=tenant.id) }}" data-confirm="Hapus data {{ tenant.full_name }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-danger-soft" type="submit">Hapus</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+  <section class="panel side-card">
+    <h2 class="panel-title">Kamar</h2>
+    {% if tenant.room %}
+      <p>{{ tenant.room.facilities }}</p>
+      <p class="help">Status kamar {{ labels[tenant.room.status] }}.</p>
+    {% else %}
+      <p class="muted">Penghuni ini tidak menempati kamar.</p>
+    {% endif %}
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-pad"><h2 class="panel-title">Riwayat pembayaran</h2></div>
+  <div class="table-wrap">
+    <table class="table data-table">
+      <thead>
+        <tr><th>Periode</th><th>Kamar</th><th>Nominal</th><th>Tanggal</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for payment in payments %}
+          <tr>
+            <td>{{ payment.period }}</td>
+            <td>{{ payment.room_number }}</td>
+            <td>{{ payment.amount|rupiah }}</td>
+            <td>{{ payment.paid_on|tanggal }}</td>
+            <td><span class="badge-status badge-{{ payment.status }}">{{ labels[payment.status] }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5"><div class="empty"><h3>Belum ada pembayaran</h3><p>Riwayat muncul setelah pembayaran dicatat.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

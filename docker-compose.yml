@@ -1,0 +1,29 @@
+name: kosmanage
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kosmanage:1.0.0
+    container_name: kosmanage-web
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////data/kosmanage.db
+      LOG_DIR: /data/logs
+      SESSION_COOKIE_SECURE: "0"
+    volumes:
+      - kosmanage-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    init: true
+
+volumes:
+  kosmanage-data:
+    name: kosmanage-data

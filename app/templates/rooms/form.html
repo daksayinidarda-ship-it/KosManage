@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block title %}{{ title }} · KosManage{% endblock %}
+{% block eyebrow %}Kamar{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel form-card">
+  <p class="status-pill">
+    Status saat ini:
+    <span class="badge-status badge-{{ room.status if room else 'tersedia' }}">
+      {{ labels[room.status] if room else "Tersedia" }}
+    </span>
+  </p>
+  <p class="help">Status mengikuti penghuni aktif. Kamar menjadi terisi ketika ada penghuni berstatus aktif.</p>
+  <form method="post" class="form-grid">
+    {{ form.hidden_tag() }}
+    {{ field(form.room_number) }}
+    {{ field(form.room_type) }}
+    {{ field(form.monthly_rent) }}
+    {{ field(form.facilities, wide=true) }}
+    <div class="button-row field-wide">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn-soft" href="{{ url_for('rooms.list_rooms') }}">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

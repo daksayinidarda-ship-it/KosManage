@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/pager.html" import pager %}
+{% block title %}Penghuni · KosManage{% endblock %}
+{% block eyebrow %}Penghuni{% endblock %}
+{% block page_title %}Penghuni{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form class="filter-form" method="get">
+    <input class="form-control search-input" type="search" name="q" value="{{ q }}" placeholder="Cari nama, HP, alamat, atau kamar" maxlength="50">
+    <button class="btn btn-primary" type="submit">Cari</button>
+  </form>
+  {% if current_user.is_admin %}
+    <a class="btn btn-primary" href="{{ url_for('tenants.create_tenant') }}">Tambah penghuni</a>
+  {% endif %}
+</div>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table data-table">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Nomor HP</th>
+          <th>Kamar</th>
+          <th>Masuk</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tenant in pagination.items %}
+          <tr>
+            <td><strong>{{ tenant.full_name }}</strong></td>
+            <td>{{ tenant.phone }}</td>
+            <td>{{ tenant.room.room_number if tenant.room else "-" }}</td>
+            <td>{{ tenant.move_in_date|tanggal }}</td>
+            <td><span class="badge-status badge-{{ tenant.status }}">{{ labels[tenant.status] }}</span></td>
+            <td><a class="btn-ghost" href="{{ url_for('tenants.tenant_detail', tenant_id=tenant.id) }}">Detail</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><div class="empty"><h3>Tidak ada penghuni yang cocok</h3><p>Ubah pencarian atau tambahkan penghuni.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pagination, "tenants.list_tenants", {"q": q}) }}
+</section>
+{% endblock %}

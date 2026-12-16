@@ -1,0 +1,72 @@
+{% extends "base_public.html" %}
+{% from "partials/icons.html" import icon %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('main.dashboard') }}">
+      <span class="brand-mark">K</span>
+      <span>
+        <strong>KosManage</strong>
+        <small>Sistem informasi kos</small>
+      </span>
+    </a>
+    {% set ep = request.endpoint or "" %}
+    <nav class="nav-list" aria-label="Navigasi utama">
+      <a class="nav-item {% if ep == 'main.dashboard' %}is-active{% endif %}" href="{{ url_for('main.dashboard') }}">{{ icon("grid") }} Dasbor</a>
+      <a class="nav-item {% if ep.startswith('rooms.') %}is-active{% endif %}" href="{{ url_for('rooms.list_rooms') }}">{{ icon("door") }} Kamar</a>
+      <a class="nav-item {% if ep.startswith('tenants.') %}is-active{% endif %}" href="{{ url_for('tenants.list_tenants') }}">{{ icon("users") }} Penghuni</a>
+      <a class="nav-item {% if ep.startswith('payments.') %}is-active{% endif %}" href="{{ url_for('payments.list_payments') }}">{{ icon("wallet") }} Pembayaran</a>
+      <a class="nav-item {% if ep == 'main.security_page' %}is-active{% endif %}" href="{{ url_for('main.security_page') }}">{{ icon("shield") }} Keamanan</a>
+      {% if current_user.is_admin %}
+        <a class="nav-item {% if ep == 'main.logs' %}is-active{% endif %}" href="{{ url_for('main.logs') }}">{{ icon("log") }} Log aktivitas</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-note">
+      Role <strong>{{ current_user.role|upper }}</strong> berlaku pada server. Menyembunyikan tombol tidak cukup untuk mengubah data.
+    </div>
+  </aside>
+  <div class="nav-backdrop"></div>
+  <div class="app-main">
+    <header class="topbar">
+        <div class="topbar-title">
+        <button class="nav-toggle" type="button" data-nav-toggle aria-label="Buka menu">☰</button>
+        <div>
+          <p class="eyebrow">{% block eyebrow %}KosManage{% endblock %}</p>
+          <h1>{% block page_title %}Halaman{% endblock %}</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="account-chip">
+          <span class="avatar">{{ current_user.full_name[:1]|upper }}</span>
+          <span>
+            <strong>{{ current_user.full_name }}</strong>
+            <small>{{ current_user.role|upper }}</small>
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-ghost" type="submit">Keluar</button>
+        </form>
+      </div>
+    </header>
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="confirm-modal" id="confirm-modal" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Konfirmasi hapus</h2>
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button class="btn-soft" type="button" id="confirm-cancel">Batal</button>
+      <button class="btn-danger-soft" type="button" id="confirm-ok">Hapus</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

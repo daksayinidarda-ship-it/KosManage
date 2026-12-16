@@ -1,0 +1,13 @@
+{% macro pager(pagination, endpoint, extra) %}
+{% if pagination.pages > 1 %}
+<nav class="pager" aria-label="Halaman">
+  {% if pagination.has_prev %}
+    <a class="pager-link" href="{{ url_for(endpoint, page=pagination.prev_num, **extra) }}">Sebelumnya</a>
+  {% endif %}
+  <span>Halaman {{ pagination.page }} dari {{ pagination.pages }}</span>
+  {% if pagination.has_next %}
+    <a class="pager-link" href="{{ url_for(endpoint, page=pagination.next_num, **extra) }}">Berikutnya</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

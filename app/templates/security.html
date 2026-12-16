@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Keamanan · KosManage{% endblock %}
+{% block eyebrow %}Security assessment{% endblock %}
+{% block page_title %}Keamanan{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h2>Security Assessment Matrix</h2>
+    <p class="muted">Risiko yang dikenali pada aplikasi ini dan kontrol yang sudah dipasang.</p>
+  </div>
+</div>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table data-table matrix">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Asset</th>
+          <th>Threat</th>
+          <th>Vulnerability</th>
+          <th>Risk</th>
+          <th>Security Control</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in matrix %}
+          <tr>
+            <td>{{ row.no }}</td>
+            <td>{{ row.asset }}</td>
+            <td>{{ row.threat }}</td>
+            <td>{{ row.vulnerability }}</td>
+            <td>{{ row.risk }}</td>
+            <td>{{ row.control }}</td>
+            <td><span class="badge-status badge-lunas">{{ row.status }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2>Zero Trust Mini Analysis</h2>
+    <p class="muted">Setiap permintaan diperlakukan sebagai tidak tepercaya sampai identitas dan haknya terbukti.</p>
+  </div>
+</div>
+<section class="panel">
+  <ol class="flow">
+    {% for title, detail in steps %}
+      <li>
+        <span class="flow-index">{{ loop.index }}</span>
+        <div>
+          <strong>{{ title }}</strong>
+          <span class="muted">{{ detail }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Dasbor · KosManage{% endblock %}
+{% block eyebrow %}Ringkasan{% endblock %}
+{% block page_title %}Dasbor{% endblock %}
+{% block content %}
+<section class="welcome panel">
+  <div>
+    <h2>Selamat datang, {{ current_user.full_name }}.</h2>
+    <p>Angka di bawah dihitung langsung dari database. Penerimaan lunas saat ini {{ income|rupiah }}.</p>
+  </div>
+  <div class="meter">
+    <span><b>Kamar terisi</b><b data-stat="occupancy">{{ occupancy }}%</b></span>
+    <div class="meter-track"><i data-width="{{ occupancy }}"></i></div>
+    <span><b>Pembayaran lunas</b><b>{{ paid_rate }}%</b></span>
+    <div class="meter-track"><i data-width="{{ paid_rate }}"></i></div>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("door") }}</div>
+    <div><span>Total kamar</span><strong data-stat="rooms">{{ stats.rooms }}</strong></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("door") }}</div>
+    <div><span>Kamar terisi</span><strong data-stat="occupied">{{ stats.occupied }}</strong></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("door") }}</div>
+    <div><span>Kamar tersedia</span><strong data-stat="available">{{ stats.available }}</strong></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("users") }}</div>
+    <div><span>Total penghuni</span><strong data-stat="tenants">{{ stats.tenants }}</strong></div>
+  </article>
+</section>
+<section class="stat-grid-secondary">
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("wallet") }}</div>
+    <div><span>Total pembayaran</span><strong data-stat="payments">{{ stats.payments }}</strong></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("wallet") }}</div>
+    <div><span>Pembayaran lunas</span><strong data-stat="paid">{{ stats.paid }}</strong></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon">{{ icon("wallet") }}</div>
+    <div><span>Pembayaran belum lunas</span><strong data-stat="unpaid">{{ stats.unpaid }}</strong></div>
+  </article>
+</section>
+
+<div class="section-head">
+  <h2>Pembayaran terbaru</h2>
+  <a class="btn-ghost" href="{{ url_for('payments.list_payments') }}">Lihat semua</a>
+</div>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table data-table">
+      <thead>
+        <tr>
+          <th>Penghuni</th>
+          <th>Kamar</th>
+          <th>Periode</th>
+          <th>Nominal</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in recent_payments %}
+          <tr>
+            <td>{{ payment.tenant.full_name }}</td>
+            <td>{{ payment.room_number }}</td>
+            <td>{{ payment.period }}</td>
+            <td>{{ payment.amount|rupiah }}</td>
+            <td>{{ payment.paid_on|tanggal }}</td>
+            <td><span class="badge-status badge-{{ payment.status }}">{{ labels[payment.status] }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><div class="empty"><h3>Belum ada pembayaran</h3><p>Data muncul setelah pembayaran dicatat.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

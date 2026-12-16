@@ -1,0 +1,14 @@
+{% macro field(fld, wide=false) %}
+<div class="field {% if wide %}field-wide{% endif %}">
+  {{ fld.label(class="field-label") }}
+  {% set css = "form-select" if fld.type == "SelectField" else "form-control" %}
+  {% if fld.type == "TextAreaField" %}
+    {{ fld(class=css + (" is-invalid" if fld.errors else ""), rows="4") }}
+  {% else %}
+    {{ fld(class=css + (" is-invalid" if fld.errors else "")) }}
+  {% endif %}
+  {% for error in fld.errors %}
+    <p class="field-error">{{ error }}</p>
+  {% endfor %}
+</div>
+{% endmacro %}

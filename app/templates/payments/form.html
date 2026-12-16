@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block title %}{{ title }} · KosManage{% endblock %}
+{% block eyebrow %}Pembayaran{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel form-card">
+  <p class="help">Satu penghuni hanya memiliki satu pembayaran untuk periode yang sama. Nomor kamar disalin dari kamar penghuni saat data disimpan.</p>
+  <form method="post" class="form-grid" data-payment-form>
+    {{ form.hidden_tag() }}
+    {{ field(form.tenant_id, wide=true) }}
+    {{ field(form.period) }}
+    {{ field(form.amount) }}
+    {{ field(form.paid_on) }}
+    {{ field(form.status) }}
+    <div class="button-row field-wide">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn-soft" href="{{ url_for('payments.list_payments') }}">Batal</a>
+    </div>
+  </form>
+  <script id="rent-map" type="application/json">{{ rent_map|tojson }}</script>
+</section>
+{% endblock %}

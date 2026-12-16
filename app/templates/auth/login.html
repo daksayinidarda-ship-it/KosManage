@@ -1,0 +1,54 @@
+{% extends "base_public.html" %}
+{% block title %}Masuk · KosManage{% endblock %}
+{% block body %}
+<main class="auth-shell">
+  <section class="auth-story">
+    <div>
+      <div class="brand">
+        <span class="brand-mark">K</span>
+        <span>
+          <strong>KosManage</strong>
+          <small>Secure Containerized Application</small>
+        </span>
+      </div>
+      <h1>Kelola kamar, penghuni, dan pembayaran dalam satu tempat.</h1>
+      <p>Catatan kos tersimpan di database SQLite. Setiap aksi perubahan data melewati login, role, dan token CSRF.</p>
+      <div class="story-points">
+        <span>ADMIN mengelola data</span>
+        <span>USER hanya membaca</span>
+        <span>Password tidak disimpan mentah</span>
+      </div>
+    </div>
+    <p>Tidak ada pendaftaran publik. Akun demo disiapkan lewat environment variable.</p>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <p class="kicker">Masuk</p>
+      <h2>Selamat datang</h2>
+      <p class="muted">Gunakan username dan password dari file .env pada komputer ini.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form class="stack" method="post" action="{{ url_for('auth.login') }}">
+        {{ form.hidden_tag() }}
+        {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+        <div class="field">
+          {{ form.username.label(class="field-label") }}
+          {{ form.username(class="form-control", autocomplete="username") }}
+          {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.password.label(class="field-label") }}
+          {{ form.password(class="form-control", autocomplete="current-password") }}
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}

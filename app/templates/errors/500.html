@@ -1,0 +1,12 @@
+{% extends "base_public.html" %}
+{% block title %}Gangguan server · KosManage{% endblock %}
+{% block body %}
+<main class="error-page">
+  <section class="error-card">
+    <p class="kicker">500</p>
+    <h1>Terjadi gangguan pada server</h1>
+    <p>Permintaan tidak dapat diselesaikan. Rincian kesalahan disimpan di log server, bukan di halaman ini.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.home') }}">Ke beranda</a>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "partials/pager.html" import pager %}
+{% block title %}Kamar · KosManage{% endblock %}
+{% block eyebrow %}Inventaris{% endblock %}
+{% block page_title %}Kamar{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form class="filter-form" method="get">
+    <input class="form-control search-input" type="search" name="q" value="{{ q }}" placeholder="Cari nomor, tipe, atau fasilitas" maxlength="50">
+    <select class="form-select" name="status" aria-label="Filter status kamar">
+      <option value="" {% if not status %}selected{% endif %}>Semua status</option>
+      <option value="tersedia" {% if status == "tersedia" %}selected{% endif %}>Tersedia</option>
+      <option value="terisi" {% if status == "terisi" %}selected{% endif %}>Terisi</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Cari</button>
+  </form>
+  {% if current_user.is_admin %}
+    <a class="btn btn-primary" href="{{ url_for('rooms.create_room') }}">Tambah kamar</a>
+  {% endif %}
+</div>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table data-table">
+      <thead>
+        <tr>
+          <th>Nomor</th>
+          <th>Tipe</th>
+          <th>Harga / bulan</th>
+          <th>Fasilitas</th>
+          <th>Status</th>
+          {% if current_user.is_admin %}<th>Aksi</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for room in pagination.items %}
+          <tr>
+            <td><strong>{{ room.room_number }}</strong></td>
+            <td>{{ room.room_type }}</td>
+            <td>{{ room.monthly_rent|rupiah }}</td>
+            <td>{{ room.facilities }}</td>
+            <td><span class="badge-status badge-{{ room.status }}">{{ labels[room.status] }}</span></td>
+            {% if current_user.is_admin %}
+              <td>
+                <div class="inline-actions">
+                  <a class="btn-ghost" href="{{ url_for('rooms.edit_room', room_id=room.id) }}">Ubah</a>
+                  <form method="post" action="{{ url_for('rooms.delete_room', room_id=room.id) }}" data-confirm="Hapus kamar {{ room.room_number }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn-danger-soft" type="submit">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty">
+                <h3>Tidak ada kamar yang cocok</h3>
+                <p>Ubah kata pencarian atau tambahkan kamar baru.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pagination, "rooms.list_rooms", {"q": q, "status": status}) }}
+</section>
+{% endblock %}
